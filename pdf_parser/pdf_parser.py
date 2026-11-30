@@ -6,10 +6,10 @@ from typing import List, Optional
 
 
 # CONFIG
-PDF_PATH = "./data/CADASTRO_TURMAS_20262_cinfo.pdf"
-OUTPUT_SQL = "./data/output/grade_cinfo_20262.sql"
+PDF_PATH = "./data/CADASTRO_TURMAS_20271_AR.pdf"
+OUTPUT_SQL = "./data/output/grade_arq_20271.sql"
 
-SEMESTRE = "20262"
+SEMESTRE = "20271"
 
 BLOCO_MINUTOS = 50
 
@@ -332,15 +332,15 @@ WHERE semestre = '{SEMESTRE}';
             turma.nome_disciplina
         )
 
-        # Alterado para criar a disciplina padrão (2026) caso não exista nenhuma referência no banco
+        # Alterado para criar a disciplina padrão (2027) caso não exista nenhuma referência no banco
         sql.append(f"""
-    -- Garantir que a disciplina exista em pelo menos um currículo padrão (2026)
+    -- Garantir que a disciplina exista em pelo menos um currículo padrão (2027)
     IF NOT EXISTS (SELECT 1 FROM curriculo WHERE codigo_disciplina = '{codigo_disciplina}') THEN
         INSERT INTO curriculo (ano_curriculo, fase, nome_disciplina, carga_horaria, codigo_disciplina, tipo, area)
-        VALUES (2026, 0, '{nome_disciplina}', 0, '{codigo_disciplina}', 'Op', 0);
+        VALUES (2027, 0, '{nome_disciplina}', 0, '{codigo_disciplina}', 'Op', 0);
     END IF;
 
-    -- PERMANENTE: Loop para iterar em TODOS os currículos associados a este código (Ex: 2016 e 2026)
+    -- PERMANENTE: Loop para iterar em TODOS os currículos associados a este código (Ex: 2016 e 2027)
     FOR r_curr IN (SELECT id FROM curriculo WHERE codigo_disciplina = '{codigo_disciplina}') LOOP
         
         v_turma_id := NULL;

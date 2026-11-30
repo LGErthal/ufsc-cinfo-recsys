@@ -11,7 +11,13 @@ import pandas as pd
 from pdf_parser.historico_pdf_parser import extrair_disciplinas
 from db_conn.supabase_conn import get_curriculo, get_horarios
 from recsys.rec_sys import filtrar_disciplinas, selecionar_grade
-from utils.disciplinas_handler import equivalencias_2016, equivalencias_2026, calcular_optativas
+from utils.disciplinas_handler import (
+    aplicar_regras_tcc,
+    calcular_optativas,
+    equivalencias_2016,
+    equivalencias_2026,
+    filtrar_por_pre_requisitos,
+)
 from utils.timetable_handler import build_timetable, render_timetable, montar_recomendacao
 
 st.set_page_config(
@@ -82,6 +88,7 @@ if pdf_curriculo:
             "tipo": d["tipo"],
             "area": d.get("area", 0),
             "carga_horaria": d["carga_horaria"],
+            "pre_requisitos": d.get("pre_requisitos"),
         }
         for d in curriculo
         if (
@@ -101,6 +108,8 @@ if pdf_curriculo:
             df_cursar,
             codigos_excluir
         )
+
+    df_cursar = aplicar_regras_tcc(df_cursar, codigos_excluir)
 
     # linha de optativas
     row_optativas = calcular_optativas(
@@ -150,7 +159,14 @@ if pdf_curriculo:
 
         df_para_cursar_view = df_para_cursar[
             (df_para_cursar["fase"] != 0) | (df_para_cursar["codigo_disciplina"] == "OPT")
-        ]
+        ][[
+            "codigo_disciplina",
+            "nome_disciplina",
+            "fase",
+            "tipo",
+            "area",
+            "carga_horaria",
+        ]]
 
         if df_para_cursar_view.empty:
             st.info("Nenhuma disciplina encontrada")
@@ -245,9 +261,13 @@ if pdf_curriculo:
     botao = st.button("Gerar!", type="primary")
 
     if botao:
-        codigos, max_optativas_horas = montar_recomendacao(df_para_cursar, gerar_opt)
+        df_recomendacao = filtrar_por_pre_requisitos(
+            df_cursar,
+            set(df_aprovadas["codigo_disciplina"])
+        )
+        codigos, max_optativas_horas = montar_recomendacao(df_recomendacao, gerar_opt)
         print('Disciplinas Para Cursar:', codigos)
-        horarios = get_horarios(codigos, ano_curriculo)
+        horarios = get_horarios(codigos, ano_curriculo) if codigos else []
 
         print('\n Horarios:', horarios)
 
@@ -270,20 +290,23 @@ if pdf_curriculo:
         st.dataframe(tt_view, use_container_width=True)
 
         st.subheader("Disciplinas recomendadas")
-        df_recomendadas = pd.DataFrame(final_grade)[[
+        df_recomendadas = pd.DataFrame(final_grade, columns=[
             "codigo_disciplina",
             "nome_disciplina",
             "fase",
             "tipo",
             "turma",
             "carga_horaria"
-        ]].sort_values(["fase", "codigo_disciplina"])
+        ]).sort_values(["fase", "codigo_disciplina"])
 
-        st.dataframe(
-            df_recomendadas,
-            hide_index=True,
-            use_container_width=True
-        )
+        if df_recomendadas.empty:
+            st.info("Nenhuma disciplina foi recomendada para este semestre.")
+        else:
+            st.dataframe(
+                df_recomendadas,
+                hide_index=True,
+                use_container_width=True
+            )
 
         total_carga_horaria = df_recomendadas["carga_horaria"].sum()
         st.markdown(f"**Total de carga horária:** {total_carga_horaria} horas")

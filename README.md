@@ -11,6 +11,8 @@ O projeto lê o controle curricular em PDF do aluno, identifica disciplinas apro
 - Suporte aos currículos de 2016 e 2026.
 - Cálculo de disciplinas restantes e carga horária de optativas pendente.
 - Aplicação de regras de equivalência entre disciplinas.
+- Respeito aos pré-requisitos já aprovados antes de recomendar uma disciplina.
+- Substituição do TCC CIN7604 por CIN1000 e CIN1001, com sequência apenas no currículo 2026.
 - Filtros por turnos e horários indisponíveis.
 - Preferência por optativas de Tecnologia da Informação ou Gestão da Informação.
 - Geração de uma grade recomendada em formato de tabela semanal.
@@ -150,6 +152,8 @@ Depois, o sistema remove da lista de disciplinas pendentes tudo que o aluno já 
 ### 3. Regras de equivalência e optativas
 
 O arquivo `utils/disciplinas_handler.py` aplica equivalências entre disciplinas dos currículos de 2016 e 2026.
+
+As disciplinas com pré-requisitos só entram na recomendação quando todos eles constam como aprovados no histórico. Para o TCC, CIN7604 é substituída por CIN1000 e CIN1001; quem tem CIN7604 aprovada ou cursando não precisa das novas disciplinas. No currículo 2026, CIN1001 exige aprovação em CIN1000; no currículo 2016, as duas podem ser cursadas no mesmo semestre.
 
 Também calcula quantas horas de optativas ainda faltam:
 

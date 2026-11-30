@@ -42,6 +42,43 @@ EQUIVALENCIAS_2026 = {
     }
 }
 
+
+def aplicar_regras_tcc(
+    df: pd.DataFrame,
+    codigos_cursados: set
+) -> pd.DataFrame:
+    codigos_remover = {"CIN7604"}
+
+    if "CIN7604" in codigos_cursados:
+        codigos_remover.update({"CIN1000", "CIN1001"})
+
+    return df[
+        ~df["codigo_disciplina"].isin(codigos_remover)
+    ].copy()
+
+
+def filtrar_por_pre_requisitos(
+    df: pd.DataFrame,
+    codigos_aprovados: set
+) -> pd.DataFrame:
+    if "pre_requisitos" not in df.columns:
+        return df.copy()
+
+    def pre_requisitos_atendidos(valor) -> bool:
+        if pd.isna(valor):
+            return True
+
+        requisitos = {
+            codigo.strip()
+            for codigo in str(valor).split(";")
+            if codigo.strip()
+        }
+        return requisitos.issubset(codigos_aprovados)
+
+    elegiveis = df["pre_requisitos"].apply(pre_requisitos_atendidos)
+    return df[elegiveis].copy()
+
+
 def equivalencias_2016(
     df: pd.DataFrame,
     codigos_concluidos: set
