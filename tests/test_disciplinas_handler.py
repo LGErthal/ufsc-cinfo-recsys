@@ -2,7 +2,11 @@ import unittest
 
 import pandas as pd
 
-from utils.disciplinas_handler import aplicar_regras_tcc, filtrar_por_pre_requisitos
+from utils.disciplinas_handler import (
+    aplicar_regras_tcc,
+    filtrar_por_pre_requisitos,
+    filtrar_tcc_por_fases_anteriores,
+)
 
 
 class RegrasCurricularesTest(unittest.TestCase):
@@ -56,6 +60,45 @@ class RegrasCurricularesTest(unittest.TestCase):
         ])
 
         recomendadas = aplicar_regras_tcc(disciplinas, set())
+
+        self.assertEqual(
+            recomendadas["codigo_disciplina"].tolist(),
+            ["CIN1000", "CIN1001"],
+        )
+
+    def test_tcc_exige_aprovacao_de_todas_as_disciplinas_das_fases_1_a_4(self):
+        curriculo = [
+            {"codigo_disciplina": f"CIN{fase}", "fase": fase}
+            for fase in range(1, 5)
+        ]
+        disciplinas_tcc = pd.DataFrame([
+            {"codigo_disciplina": "CIN1000"},
+            {"codigo_disciplina": "CIN1001"},
+        ])
+
+        recomendadas = filtrar_tcc_por_fases_anteriores(
+            disciplinas_tcc,
+            curriculo,
+            {"CIN1", "CIN2", "CIN3"},
+        )
+
+        self.assertTrue(recomendadas.empty)
+
+    def test_tcc_fica_elegivel_com_todas_as_fases_1_a_4_aprovadas(self):
+        curriculo = [
+            {"codigo_disciplina": f"CIN{fase}", "fase": fase}
+            for fase in range(1, 5)
+        ]
+        disciplinas_tcc = pd.DataFrame([
+            {"codigo_disciplina": "CIN1000"},
+            {"codigo_disciplina": "CIN1001"},
+        ])
+
+        recomendadas = filtrar_tcc_por_fases_anteriores(
+            disciplinas_tcc,
+            curriculo,
+            {"CIN1", "CIN2", "CIN3", "CIN4"},
+        )
 
         self.assertEqual(
             recomendadas["codigo_disciplina"].tolist(),

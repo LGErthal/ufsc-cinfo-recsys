@@ -153,7 +153,7 @@ Depois, o sistema remove da lista de disciplinas pendentes tudo que o aluno já 
 
 O arquivo `utils/disciplinas_handler.py` aplica equivalências entre disciplinas dos currículos de 2016 e 2026.
 
-As disciplinas com pré-requisitos só entram na recomendação quando todos eles constam como aprovados no histórico. Para o TCC, CIN7604 é substituída por CIN1000 e CIN1001; quem tem CIN7604 aprovada ou cursando não precisa das novas disciplinas. No currículo 2026, CIN1001 exige aprovação em CIN1000; no currículo 2016, as duas podem ser cursadas no mesmo semestre.
+As disciplinas com pré-requisitos só entram na recomendação quando todos eles constam como aprovados no histórico. Para o TCC, CIN7604 é substituída por CIN1000 e CIN1001; quem tem CIN7604 aprovada ou cursando não precisa das novas disciplinas. CIN1000 e CIN1001 só são recomendadas após a aprovação em todas as disciplinas das fases 1 a 4. No currículo 2026, CIN1001 também exige aprovação em CIN1000; no currículo 2016, as duas podem ser cursadas no mesmo semestre.
 
 Também calcula quantas horas de optativas ainda faltam:
 

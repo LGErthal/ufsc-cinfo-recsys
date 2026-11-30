@@ -79,6 +79,25 @@ def filtrar_por_pre_requisitos(
     return df[elegiveis].copy()
 
 
+def filtrar_tcc_por_fases_anteriores(
+    df: pd.DataFrame,
+    curriculo: list[dict],
+    codigos_aprovados: set
+) -> pd.DataFrame:
+    disciplinas_fases_1_a_4 = {
+        disciplina["codigo_disciplina"]
+        for disciplina in curriculo
+        if disciplina.get("fase") in {1, 2, 3, 4}
+    }
+
+    if disciplinas_fases_1_a_4.issubset(codigos_aprovados):
+        return df.copy()
+
+    return df[
+        ~df["codigo_disciplina"].isin({"CIN1000", "CIN1001"})
+    ].copy()
+
+
 def equivalencias_2016(
     df: pd.DataFrame,
     codigos_concluidos: set

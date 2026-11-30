@@ -17,6 +17,7 @@ from utils.disciplinas_handler import (
     equivalencias_2016,
     equivalencias_2026,
     filtrar_por_pre_requisitos,
+    filtrar_tcc_por_fases_anteriores,
 )
 from utils.timetable_handler import build_timetable, render_timetable, montar_recomendacao
 
@@ -261,9 +262,15 @@ if pdf_curriculo:
     botao = st.button("Gerar!", type="primary")
 
     if botao:
+        codigos_aprovados = set(df_aprovadas["codigo_disciplina"])
         df_recomendacao = filtrar_por_pre_requisitos(
             df_cursar,
-            set(df_aprovadas["codigo_disciplina"])
+            codigos_aprovados
+        )
+        df_recomendacao = filtrar_tcc_por_fases_anteriores(
+            df_recomendacao,
+            curriculo,
+            codigos_aprovados,
         )
         codigos, max_optativas_horas = montar_recomendacao(df_recomendacao, gerar_opt)
         print('Disciplinas Para Cursar:', codigos)
